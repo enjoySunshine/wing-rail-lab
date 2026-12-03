@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>侧幕灯杆 · 四笔走位场记单</title>
+<style>
+  :root{
+    --paper:#f4efe3;
+    --card:#fffdf7;
+    --ink:#23272f;
+    --ink-soft:#454b56;
+    --muted:#6f7682;
+    --line:#e3dac4;
+    --line-strong:#cfc4a8;
+    --oxblood:#7a1f2b;
+    --oxblood-deep:#57141d;
+    --rail-red:#c92a2a;
+    --outside-bg:#fdecec;
+    --smooth:#1d4ed8;
+    --bounce:#ea580c;
+    --back:#7c3aed;
+    --spring:#0d9488;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 80% -10%, #efe6d0 0%, rgba(239,230,208,0) 60%),
+      var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px 64px}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    background:linear-gradient(135deg,var(--oxblood-deep) 0%,var(--oxblood) 58%,#8f2d3a 100%);
+    color:#fbf3e4;
+    border-bottom:6px solid #c8a24a;
+    box-shadow:0 2px 18px rgba(87,20,29,.25);
+  }
+  .mast-inner{max-width:1180px;margin:0 auto;padding:38px 22px 30px}
+  .kicker{
+    margin:0 0 10px;
+    font-size:12.5px;letter-spacing:.32em;
+    color:#e8c98a;text-transform:uppercase;font-weight:700;
+  }
+  h1{
+    margin:0 0 14px;
+    font-size:clamp(28px,4.4vw,42px);
+    line-height:1.2;letter-spacing:.04em;font-weight:800;
+  }
+  .lede{margin:0;max-width:920px;font-size:15.5px;color:#f3e7d2}
+  .lede b{color:#ffd98a;font-weight:800}
+  .c-smooth{color:#9db8ff;font-weight:800}
+  .c-bounce{color:#ffb27a;font-weight:800}
+  .c-back{color:#c9b3ff;font-weight:800}
+  .c-spring{color:#7fe0d2;font-weight:800}
+  .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .fact{
+    border:1px solid rgba(232,201,138,.55);
+    background:rgba(0,0,0,.16);
+    border-radius:999px;padding:6px 16px;
+    font-size:13px;color:#f6ead2;letter-spacing:.05em;
+  }
+  .fact b{color:#ffd98a;font-family:var(--mono);font-size:13.5px}
+
+  /* ---------- Sections / cards ---------- */
+  section{margin-top:34px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:0 6px 24px rgba(80,64,32,.08);
+    padding:24px 26px 26px;
+  }
+  .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 6px}
+  .sec-no{
+    font-family:var(--mono);font-size:13px;font-weight:700;
+    color:#fff;background:var(--oxblood);border-radius:8px;padding:3px 9px;
+    letter-spacing:.08em;
+  }
+  h2{margin:0;font-size:22px;letter-spacing:.03em}
+  .sec-sub{margin:6px 0 18px;color:var(--muted);font-size:13.5px}
+
+  /* ---------- Sheet table ---------- */
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table.sheet{
+    width:100%;border-collapse:collapse;min-width:860px;
+    font-size:14.5px;background:var(--card);
+  }
+  table.sheet th,table.sheet td{
+    border:1px solid var(--line);
+    padding:11px 12px;text-align:center;white-space:nowrap;
+  }
+  table.sheet thead th{
+    background:#f1ead8;color:#4a412c;font-size:13.5px;letter-spacing:.04em;
+    position:sticky;top:0;
+  }
+  table.sheet thead .t-label{font-family:var(--mono);font-size:15px;font-weight:800;color:#2f2a1c}
+  table.sheet tbody th{
+    text-align:left;background:#faf5e8;min-width:196px;
+  }
+  .stroke-cell{display:flex;align-items:center;gap:10px}
+  .swatch{width:13px;height:13px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.12)}
+  .stroke-name{font-size:16px;font-weight:800;letter-spacing:.08em}
+  .stroke-fn{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0}
+  td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;color:var(--ink)}
+  td.num.out{background:var(--outside-bg);color:var(--rail-red);font-weight:800}
+  td.num.mid{background:#e9effe;color:var(--smooth);font-weight:800}
+  td.num.retreat{background:#fff2e8}
+  td.num.retreat .v{color:#c2410c;font-weight:800}
+  .tag{
+    display:inline-block;margin-left:7px;padding:1px 6px;border-radius:999px;
+    font-size:10px;font-weight:800;letter-spacing:.08em;vertical-align:middle;
+    font-family:var(--sans);
+  }
+  .tag-out{background:var(--rail-red);color:#fff}
+  .tag-mid{background:var(--smooth);color:#fff}
+  .tag-ret{background:var(--bounce);color:#fff}
+  tr.row-off{opacity:.32}
+  tr.row-off .stroke-cell{filter:grayscale(1)}
+  .table-note{margin:12px 2px 0;font-size:12.5px;color:var(--muted)}
+  .table-note code,.mono{font-family:var(--mono);font-size:.92em;background:#f1ead8;padding:1px 5px;border-radius:5px;color:#5c4a1f}
+
+  /* ---------- Chart ---------- */
+  .chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  .legend{display:flex;flex-wrap:wrap;gap:9px}
+  .legend-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--sans);font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    background:var(--card);border:1.5px solid var(--line-strong);border-radius:999px;
+    padding:7px 15px;cursor:pointer;transition:opacity .15s,border-color .15s,background .15s;
+  }
+  .legend-btn .swatch{width:11px;height:11px;box-shadow:none}
+  .legend-btn .fn{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--muted)}
+  .legend-btn:hover{border-color:var(--ink-soft)}
+  .legend-btn[aria-pressed="false"]{opacity:.42}
+  .legend-btn[aria-pressed="false"] .swatch{filter:grayscale(1)}
+  .chart-hint{margin:0;font-size:12.5px;color:var(--muted)}
+  .chart-wrap{position:relative;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#fffef9,#fdf9ee);overflow:hidden}
+  #chart{display:block;width:100%;height:auto}
+  #chart text{font-family:var(--sans)}
+  #chart .axis-line{stroke:#3a3f45;stroke-width:1.6}
+  #chart .grid-y{stroke:#ece4cf;stroke-width:1}
+  #chart .grid-x{stroke:#e9e1cc;stroke-width:1}
+  #chart .axis-tick{font-family:var(--mono);font-size:12.5px;fill:#6f7682}
+  #chart .axis-title{font-size:14px;fill:#454b56;font-weight:700;letter-spacing:.08em}
+  #chart .mark-rail{stroke:var(--rail-red);stroke-width:2.2;stroke-dasharray:9 7}
+  #chart .mark-rail-label{font-size:15px;font-weight:800;fill:var(--rail-red)}
+  #chart .outside-label{font-size:13px;font-weight:800;fill:#b02a37;letter-spacing:.18em}
+  #chart .mid-line{stroke:#9aa3af;stroke-width:1.4;stroke-dasharray:4 5}
+  #chart .mid-label{font-size:12.5px;font-weight:700;fill:#6b7280}
+  #chart .half-line{stroke:#c2c9d4;stroke-width:1.3;stroke-dasharray:2 6}
+  #chart .half-label{font-size:12.5px;font-weight:700;fill:#6b7280}
+  #chart .curve{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+  #chart .dot{stroke:#fff;stroke-width:1.7}
+  #chart .hit{fill:transparent;cursor:crosshair}
+  #chart .callout-text{paint-order:stroke;stroke:#fffdf7;stroke-width:4.5px;stroke-linejoin:round}
+  #chart .callout-sub{font-size:12.5px;font-weight:600;fill:#3f4651}
+  #chart .leader{stroke-width:1.5;fill:none;opacity:.85}
+  #chart .tag-text{font-family:var(--mono);font-size:12.5px;font-weight:800}
+  #chart .mono-svg{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .tip{
+    position:absolute;z-index:30;pointer-events:none;max-width:260px;
+    background:rgba(28,32,40,.95);color:#f8f4e8;border-radius:9px;
+    padding:9px 12px;font-size:12.5px;line-height:1.55;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+  }
+  .tip .tip-name{font-weight:800;font-size:13px;display:flex;align-items:center;gap:7px}
+  .tip .tip-name i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .tip .tip-val{font-family:var(--mono);font-size:13.5px;font-weight:700;color:#ffd98a}
+  .tip .tip-note{color:#ffb3b3;font-size:11.5px}
+  .tip[hidden]{display:none}
+
+  /* ---------- Reading cards ---------- */
+  .read-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .read-card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card)}
+  .read-card h3{margin:0 0 4px;font-size:16px;letter-spacing:.05em}
+  .read-card .col-sub{margin:0 0 12px;font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+  .read-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .read-list li{display:flex;align-items:baseline;gap:10px;font-size:14px}
+  .read-list .rname{font-weight:800;letter-spacing:.06em;min-width:44px}
+  .read-list .rval{font-family:var(--mono);font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .read-list .rdelta{margin-left:auto;font-size:12px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+  .read-list li.over .rval{color:var(--rail-red)}
+  .must-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}
+  .must{
+    border-radius:14px;padding:18px 20px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#fffaf0);
+    border-left:6px solid var(--bounce);
+  }
+  .must.spring{border-left-color:var(--spring)}
+  .must h3{margin:0 0 8px;font-size:16px}
+  .must p{margin:0;font-size:13.5px;color:var(--ink-soft)}
+  .must .big{font-family:var(--mono);font-weight:800}
+  .must.bounce .big{color:#c2410c}
+  .must.spring .big{color:#0f766e}
+
+  /* ---------- Reconciliation ---------- */
+  .table-scroll.compact{max-height:460px;overflow:auto}
+  table.recon{width:100%;border-collapse:collapse;min-width:720px;font-size:13.5px}
+  table.recon th,table.recon td{border:1px solid var(--line);padding:8px 12px;text-align:center;white-space:nowrap}
+  table.recon thead th{background:#f1ead8;color:#4a412c;font-size:12.5px}
+  table.recon td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  table.recon td.txt{font-family:var(--sans);font-weight:700}
+  table.recon td.sheet{color:var(--oxblood);font-weight:800}
+  table.recon td.diff-pos{color:#15803d;font-weight:700}
+  table.recon td.diff-neg{color:#b02a37;font-weight:700}
+  .note-block{margin-top:14px;font-size:13.5px;color:var(--ink-soft);background:#faf5e8;border:1px dashed var(--line-strong);border-radius:12px;padding:14px 18px}
+  .note-block p{margin:6px 0}
+
+  /* ---------- Footer ---------- */
+  footer{margin-top:38px;border-top:2px solid var(--line-strong);padding-top:20px;color:var(--muted);font-size:12.8px}
+  footer code{font-family:var(--mono);font-size:11.8px;background:#ece4cf;padding:1px 5px;border-radius:5px;color:#5c4a1f}
+  .src-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 24px;margin:10px 0 0;padding:0;list-style:none}
+  .src-list li{font-size:12.8px}
+  .src-list b{color:var(--ink-soft)}
+
+  @media (max-width:640px){
+    .card{padding:18px 14px 20px}
+    .mast-inner{padding:30px 18px 24px}
+    .wrap{padding:0 12px 48px}
+    .chart-toolbar{flex-direction:column;align-items:flex-start}
+  }
+  @media print{
+    body{background:#fff}
+    .masthead{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .legend-btn,.chart-hint,.tip{display:none !important}
+    .card{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-inner">
+    <p class="kicker">Wing Rail Lab · 侧幕灯杆彩排场记</p>
+    <h1>四笔走位场记单</h1>
+    <p class="lede">
+      彩排进行到时间的一半，侧幕灯杆并没有停在轨道中点。这根杆从台口内侧记号 <b>0</b> 收到外侧记号 <b>80</b>，
+      全程横长 80；时间从 <b>0</b> 走到 <b>1</b>。同一根杆的四笔走位摊在一张单子上：
+      <span class="c-smooth">平滑</span>、<span class="c-bounce">弹跳</span>、<span class="c-back">回拉</span>、<span class="c-spring">弹簧</span>。
+      四笔起点都是横 0，终点都是横 80。单子上同时列出六个时刻的横位与整条轨迹。
+    </p>
+    <div class="facts">
+      <span class="fact">轨道横长 <b>80</b>（0 → 80）</span>
+      <span class="fact">时间窗 <b>t ∈ [0, 1]</b></span>
+      <span class="fact">采样时刻 <b>0 · 0.2 · 0.4 · 0.5 · 0.8 · 1</b></span>
+      <span class="fact">四条轨迹 <b>同页叠加</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ 一、单子 ============ -->
+  <section id="sheet" aria-labelledby="sheet-h">
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-no">壹</span>
+        <h2 id="sheet-h">六时刻横位单子</h2>
+      </div>
+      <p class="sec-sub">每一格为该笔在对应时刻的灯杆横位，单位与轨道记号一致（轨长 80）。数字按函数直算值 × 80 后保留四位小数抄录——即场记单上写定的数字。</p>
+      <div class="table-scroll">
+        <table class="sheet">
+          <thead>
+            <tr>
+              <th scope="col">走位笔 / 轨迹函数</th>
+              <th scope="col"><span class="t-label">t = 0</span></th>
+              <th scope="col"><span class="t-label">t = 0.2</span></th>
+              <th scope="col"><span class="t-label">t = 0.4</span></th>
+              <th scope="col"><span class="t-label">t = 0.5</span></th>
+              <th scope="col"><span class="t-label">t = 0.8</span></th>
+              <th scope="col"><span class="t-label">t = 1</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-stroke="smooth">
+              <th scope="row">
+                <span class="stroke-cell">
+                  <span class="swatch" style="background:var(--smooth)"></span>
+                  <span><span class="stroke-name" style="color:var(--smooth)">平滑</span><span class="stroke-fn">cubicInOut</span></span>
+                </span>
+              </th>
+              <td class="num">0.0000</td>
+              <td class="num">2.5600</td>
+              <td class="num">20.4800</td>
+              <td class="num mid">40.0000<span class="tag tag-mid">中点</span></td>
+              <td class="num">77.4400</td>
+              <td class="num">80.0000</td>
+            </tr>
+            <tr data-stroke="bounce">
+              <th scope="row">
+                <span class="stroke-cell">
+                  <span class="swatch" style="background:var(--bounce)"></span>
+                  <span><span class="stroke-name" style="color:var(--bounce)">弹跳</span><span class="stroke-fn">bounceOut</span></span>
+                </span>
+              </th>
+              <td class="num">0.0000</td>
+              <td class="num">24.2000</td>
+              <td class="num retreat"><span class="v">72.8000</span><span class="tag tag-ret">退</span></td>
+              <td class="num retreat"><span class="v">61.2500</span><span class="tag tag-ret">退回</span></td>
+              <td class="num">75.2000</td>
+              <td class="num">80.0000</td>
+            </tr>
+            <tr data-stroke="back">
+              <th scope="row">
+                <span class="stroke-cell">
+                  <span class="swatch" style="background:var(--back)"></span>
+                  <span><span class="stroke-name" style="color:var(--back)">回拉</span><span class="stroke-fn">backOut · s=1.70158</span></span>
+                </span>
+              </th>
+              <td class="num">0.0000</td>
+              <td class="num">56.4642</td>
+              <td class="num out">82.3222<span class="tag tag-out">外侧</span></td>
+              <td class="num out">87.0158<span class="tag tag-out">最远</span></td>
+              <td class="num out">83.7160<span class="tag tag-out">外侧</span></td>
+              <td class="num">80.0000</td>
+            </tr>
+            <tr data-stroke="spring">
+              <th scope="row">
+                <span class="stroke-cell">
+                  <span class="swatch" style="background:var(--spring)"></span>
+                  <span><span class="stroke-name" style="color:var(--spring)">弹簧</span><span class="stroke-fn">elasticOut · a=1 · p=0.3</span></span>
+                </span>
+              </th>
+              <td class="num">0.0000</td>
+              <td class="num out">89.9707<span class="tag tag-out">外侧</span></td>
+              <td class="num out">82.4633<span class="tag tag-out">外侧</span></td>
+              <td class="num out">81.2121<span class="tag tag-out">外侧</span></td>
+              <td class="num out">80.1173<span class="tag tag-out">外侧</span></td>
+              <td class="num">80.0000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        抄录口径：表内数值与仓库 <code>src/cubic.js</code>、<code>src/bounce.js</code>、<code>src/back.js</code>、<code>src/elastic.js</code>
+        中四笔所用缓动函数的直算结果（横位 = 缓动值 × 80）逐格一致。横位大于 <b>80</b> 的格子以红底标出，即停在终点记号外侧。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 二、轨迹图 ============ -->
+  <section id="track" aria-labelledby="track-h">
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-no">贰</span>
+        <h2 id="track-h">四条轨迹同页 · 整条走位</h2>
+      </div>
+      <p class="sec-sub">横轴为时间 t（六个采样时刻有竖向网格），纵轴为灯杆横位。红色虚线是轨道终点记号 <b>80</b>，其上方淡红带为“记号外侧”；灰虚线为轨道中点 <b>40</b>。圆点为六个采样格，悬停可读数。</p>
+      <div class="chart-toolbar">
+        <div class="legend" role="group" aria-label="点击图例显隐对应轨迹">
+          <button type="button" class="legend-btn" data-stroke="smooth" aria-pressed="true">
+            <span class="swatch" style="background:var(--smooth)"></span>平滑<span class="fn">cubicInOut</span>
+          </button>
+          <button type="button" class="legend-btn" data-stroke="bounce" aria-pressed="true">
+            <span class="swatch" style="background:var(--bounce)"></span>弹跳<span class="fn">bounceOut</span>
+          </button>
+          <button type="button" class="legend-btn" data-stroke="back" aria-pressed="true">
+            <span class="swatch" style="background:var(--back)"></span>回拉<span class="fn">backOut</span>
+          </button>
+          <button type="button" class="legend-btn" data-stroke="spring" aria-pressed="true">
+            <span class="swatch" style="background:var(--spring)"></span>弹簧<span class="fn">elasticOut</span>
+          </button>
+        </div>
+        <p class="chart-hint">点击图例可显隐单笔（单子同行联动变淡）；悬停采样点读取四位横位。</p>
+      </div>
+      <div class="chart-wrap" id="chart-wrap">
+        <svg id="chart" viewBox="0 0 1120 680" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">平滑、弹跳、回拉、弹簧四笔灯杆走位轨迹图</title>
+          <desc id="chart-desc">横轴时间 0 到 1，纵轴横位 0 到 120。四条曲线分别由 cubicInOut、bounceOut、backOut、elasticOut 乘以 80 绘出，标注六个采样时刻。红色虚线为终点记号 80。弹跳在 0.4 到 0.5 由 72.8000 退回 61.2500 的段加粗放亮；弹簧在 0.2 的采样点为 89.9707，位于 80 记号外侧。</desc>
+        </svg>
+        <div id="tip" class="tip" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 三、列读对照 ============ -->
+  <section id="readings" aria-labelledby="read-h">
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-no">叁</span>
+        <h2 id="read-h">六时刻列读对照</h2>
+      </div>
+      <p class="sec-sub">把同一时刻的四格竖列并排读：0.2 一列由近到远是平滑、弹跳、回拉、弹簧；到 0.8 一列远近换了位置。</p>
+
+      <div class="read-grid">
+        <article class="read-card">
+          <h3 style="color:var(--smooth)">0.2 列 · 由近及远</h3>
+          <p class="col-sub">t = 0.2</p>
+          <ul class="read-list">
+            <li><span class="rname" style="color:var(--smooth)">平滑</span><span class="rval">2.5600</span></li>
+            <li><span class="rname" style="color:var(--bounce)">弹跳</span><span class="rval">24.2000</span><span class="rdelta">比平滑 +21.6400</span></li>
+            <li><span class="rname" style="color:var(--back)">回拉</span><span class="rval">56.4642</span><span class="rdelta">比弹跳 +32.2642</span></li>
+            <li class="over"><span class="rname" style="color:var(--spring)">弹簧</span><span class="rval">89.9707</span><span class="rdelta">比平滑 +87.4107</span></li>
+          </ul>
+        </article>
+
+        <article class="read-card">
+          <h3 style="color:var(--bounce)">0.8 列 · 远近换位</h3>
+          <p class="col-sub">t = 0.8</p>
+          <ul class="read-list">
+            <li><span class="rname" style="color:var(--bounce)">弹跳</span><span class="rval">75.2000</span><span class="rdelta">最里面</span></li>
+            <li><span class="rname" style="color:var(--smooth)">平滑</span><span class="rval">77.4400</span><span class="rdelta">比弹跳 +2.2400</span></li>
+            <li class="over"><span class="rname" style="color:var(--spring)">弹簧</span><span class="rval">80.1173</span><span class="rdelta">记号外 · 比平滑 +2.6773</span></li>
+            <li class="over"><span class="rname" style="color:var(--back)">回拉</span><span class="rval">83.7160</span><span class="rdelta">最外 · 比弹簧 +3.5987</span></li>
+          </ul>
+        </article>
+
+        <article class="read-card">
+          <h3 style="color:var(--back)">0.5 列 · 时间一半</h3>
+          <p class="col-sub">t = 0.5</p>
+          <ul class="read-list">
+            <li><span class="rname" style="color:var(--smooth)">平滑</span><span class="rval">40.0000</span><span class="rdelta">唯一落在中点</span></li>
+            <li><span class="rname" style="color:var(--bounce)">弹跳</span><span class="rval">61.2500</span><span class="rdelta">比平滑 +21.2500</span></li>
+            <li class="over"><span class="rname" style="color:var(--spring)">弹簧</span><span class="rval">81.2121</span><span class="rdelta">记号外 1.2121</span></li>
+            <li class="over"><span class="rname" style="color:var(--back)">回拉</span><span class="rval">87.0158</span><span class="rdelta">比弹簧 +5.8037 · 采样最远</span></li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="must-grid">
+        <article class="must bounce">
+          <h3>必看 ① 弹跳的回退段</h3>
+          <p>弹跳在 <span class="mono">t = 0.4</span> 走到 <span class="big">72.8000</span>，到 <span class="mono">t = 0.5</span> 不往前、退回 <span class="big">61.2500</span>，一段退回 <span class="big">11.5500</span>。图中橙色曲线在 0.4–0.5 之间已加粗放亮，回退走向一目了然。</p>
+        </article>
+        <article class="must spring">
+          <h3>必看 ② 弹簧停在记号外</h3>
+          <p>弹簧在 <span class="mono">t = 0.2</span> 到达 <span class="big">89.9707</span>，比回拉在 0.5 的 87.0158 更远；高出终点记号 <span class="big">80</span> 共 <span class="big">9.9707</span>。图中青色采样点位于红色 80 记号线的外侧（上方淡红带内）。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 四、抄录核对 ============ -->
+  <section id="recon" aria-labelledby="recon-h">
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-no">肆</span>
+        <h2 id="recon-h">抄录口径核对 · 比例折算与单子值</h2>
+      </div>
+      <p class="sec-sub">叙述中先把缓动比例显示成四位小数、再乘 80 的折算值，与单子上的直算四位值有微小出入。以下九格按场记单写定的数字为准，差额一并留底。</p>
+      <div class="table-scroll compact">
+        <table class="recon">
+          <thead>
+            <tr>
+              <th scope="col">走位笔</th>
+              <th scope="col">时刻 t</th>
+              <th scope="col">比例（四位显示）</th>
+              <th scope="col">比例 × 80</th>
+              <th scope="col">单子横位</th>
+              <th scope="col">差额（单子 − 折算）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="txt" style="color:var(--bounce)">弹跳</td><td>0.5</td><td>0.7656</td><td>61.2480</td><td class="sheet">61.2500</td><td class="diff-pos">+0.0020</td></tr>
+            <tr><td class="txt" style="color:var(--back)">回拉</td><td>0.2</td><td>0.7058</td><td>56.4640</td><td class="sheet">56.4642</td><td class="diff-pos">+0.0002</td></tr>
+            <tr><td class="txt" style="color:var(--back)">回拉</td><td>0.4</td><td>1.0290</td><td>82.3200</td><td class="sheet">82.3222</td><td class="diff-pos">+0.0022</td></tr>
+            <tr><td class="txt" style="color:var(--back)">回拉</td><td>0.5</td><td>1.0877</td><td>87.0160</td><td class="sheet">87.0158</td><td class="diff-neg">-0.0002</td></tr>
+            <tr><td class="txt" style="color:var(--back)">回拉</td><td>0.8</td><td>1.0465</td><td>83.7200</td><td class="sheet">83.7160</td><td class="diff-neg">-0.0040</td></tr>
+            <tr><td class="txt" style="color:var(--spring)">弹簧</td><td>0.2</td><td>1.1246</td><td>89.9680</td><td class="sheet">89.9707</td><td class="diff-pos">+0.0027</td></tr>
+            <tr><td class="txt" style="color:var(--spring)">弹簧</td><td>0.4</td><td>1.0308</td><td>82.4640</td><td class="sheet">82.4633</td><td class="diff-neg">-0.0007</td></tr>
+            <tr><td class="txt" style="color:var(--spring)">弹簧</td><td>0.5</td><td>1.0152</td><td>81.2160</td><td class="sheet">81.2121</td><td class="diff-neg">-0.0039</td></tr>
+            <tr><td class="txt" style="color:var(--spring)">弹簧</td><td>0.8</td><td>1.0015</td><td>80.1200</td><td class="sheet">80.1173</td><td class="diff-neg">-0.0027</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-block">
+        <p><b>为什么会有差额：</b>例如弹跳在 t = 0.5 的真实比例是 0.765625，四位显示成 <code>0.7656</code>，再乘 80 只得 <code>61.2480</code>；直算 <code>0.765625 × 80 = 61.2500</code>，正是单子所写。其余各格同理，差额在 <b>−0.0040 ～ +0.0027</b> 之间。</p>
+        <p><b>本页口径：</b>表中 24 格与图中曲线、采样点全部由同一套缓动函数直算生成（页面内联了与仓库 <code>src/</code> 完全相同的实现，离线打开亦可）；四笔在 t = 0 同发于 0、在 t = 1 同归于 80。场记抄完弹簧在 0.2 这一格的横位 <code>89.9707</code>，单子即齐。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>轨迹函数来源（本仓库 src/，vitest 77 项全部通过）：</b></p>
+    <ul class="src-list">
+      <li><b style="color:var(--smooth)">平滑</b> — <code>src/cubic.js</code> · <code>cubicInOut(t)</code>：分段三次，t=0.5 恰为 0.5 → 横位 40.0000。</li>
+      <li><b style="color:var(--bounce)">弹跳</b> — <code>src/bounce.js</code> · <code>bounceOut(t)</code>：b1=4/11 起的四段反弹，0.4–0.5 可见回退。</li>
+      <li><b style="color:var(--back)">回拉</b> — <code>src/back.js</code> · <code>backOut(t)</code>：overshoot = 1.70158，0.5 达采样最远 87.0158。</li>
+      <li><b style="color:var(--spring)">弹簧</b> — <code>src/elastic.js</code> · <code>elasticOut(t)</code>：amplitude=1、period=0.3，0.2 采样 89.9707。</li>
+    </ul>
+    <p style="margin-top:14px">Wing Rail Lab · 侧幕灯杆四笔走位场记单 · 单文件页面（无外部依赖）</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  /* ---- 与 /workspace/src 完全一致的四笔缓动实现 ---- */
+  function tpmt(x){
+    return (Math.pow(2, -10 * x) - 0.0009765625) * 1.0009775171065494;
+  }
+  function cubicInOut(t){
+    return ((t *= 2) <= 1 ? t * t * t : (t -= 2) * t * t + 2) / 2;
+  }
+  function bounceOut(t){
+    var b1 = 4 / 11, b2 = 6 / 11, b3 = 8 / 11, b4 = 3 / 4,
+        b5 = 9 / 11, b6 = 10 / 11, b7 = 15 / 16, b8 = 21 / 22,
+        b9 = 63 / 64, b0 = 1 / b1 / b1;
+    return (t = +t) < b1 ? b0 * t * t
+      : t < b3 ? b0 * (t -= b2) * t + b4
+      : t < b6 ? b0 * (t -= b5) * t + b7
+      : b0 * (t -= b8) * t + b9;
+  }
+  function backOut(t){
+    var s = 1.70158;
+    return --t * t * ((t + 1) * s + t) + 1;
+  }
+  function elasticOut(t){
+    var tau = 2 * Math.PI, amplitude = 1, period = 0.3;
+    var p = period / tau;
+    var s = Math.asin(1 / (amplitude = Math.max(1, amplitude))) * p;
+    return 1 - amplitude * tpmt(t = +t) * Math.sin((t + s) / p);
+  }
+
+  var TIMES = [0, 0.2, 0.4, 0.5, 0.8, 1];
+  var TLABEL = ["0", "0.2", "0.4", "0.5", "0.8", "1"];
+  var RAIL = 80, YMAX = 120, SCALE = 80;
+
+  var STROKES = [
+    {id:"smooth", name:"平滑", fn:cubicInOut,  color:"#1d4ed8"},
+    {id:"bounce", name:"弹跳", fn:bounceOut,  color:"#ea580c"},
+    {id:"back",   name:"回拉", fn:backOut,    color:"#7c3aed"},
+    {id:"spring", name:"弹簧", fn:elasticOut, color:"#0d9488"}
+  ];
+  var byId = {};
+  STROKES.forEach(function(s){ byId[s.id] = s; });
+
+  /* ---- 画布几何 ---- */
+  var VW = 1120, VH = 680;
+  var M = {l:78, r:208, t:52, b:76};
+  var PW = VW - M.l - M.r;   // 834
+  var PH = VH - M.t - M.b;   // 552
+  function X(t){ return M.l + t * PW; }
+  function Y(p){ return M.t + (YMAX - p) / YMAX * PH; }
+  function fmt4(v){ return v.toFixed(4); }
+
+  var svg = document.getElementById("chart");
+  var tip = document.getElementById("tip");
+  var wrap = document.getElementById("chart-wrap");
+
+  function el(tag, attrs, parent){
+    var n = document.createElementNS(SVGNS, tag);
+    if(attrs){
+      Object.keys(attrs).forEach(function(k){
+        if(k === "text"){ n.textContent = attrs[k]; }
+        else { n.setAttribute(k, attrs[k]); }
+      });
+    }
+    if(parent){ parent.appendChild(n); }
+    return n;
+  }
+  function txt(parent, x, y, content, attrs){
+    var a = {x:x, y:y};
+    if(attrs){ Object.keys(attrs).forEach(function(k){ a[k] = attrs[k]; }); }
+    a.text = content;
+    return el("text", a, parent);
+  }
+
+  /* ---- 背景带与网格 ---- */
+  var gBg = el("g", {id:"g-bg"}, svg);
+  el("rect", {x:M.l, y:Y(YMAX), width:PW, height:Y(RAIL) - Y(YMAX),
+    fill:"#c92a2a", opacity:"0.055"}, gBg);
+
+  var gGrid = el("g", {id:"g-grid"}, svg);
+  for(var p = 0; p <= YMAX; p += 10){
+    var y = Y(p);
+    el("line", {x1:M.l, y1:y, x2:M.l + PW, y2:y, class:"grid-y"}, gGrid);
+    txt(gGrid, M.l - 12, y, String(p),
+      {class:"axis-tick", "text-anchor":"end", "dominant-baseline":"central"});
+  }
+  for(var i = 0; i <= 10; i++){
+    var tt = i / 10, x = X(tt);
+    if(i % 2 === 0){
+      el("line", {x1:x, y1:M.t, x2:x, y2:M.t + PH, class:"grid-x"}, gGrid);
+    }
+    el("line", {x1:x, y1:M.t + PH, x2:x, y2:M.t + PH + (i % 2 === 0 ? 7 : 4),
+      stroke:"#3a3f45", "stroke-width":1.2}, gGrid);
+  }
+  TIMES.forEach(function(t, k){
+    txt(gGrid, X(t), M.t + PH + 24, TLABEL[k],
+      {class:"axis-tick", "text-anchor":"middle", "font-weight":"800", "font-size":"13.5"});
+  });
+
+  /* ---- 坐标轴 ---- */
+  var gAx = el("g", {id:"g-axes"}, svg);
+  el("line", {x1:M.l, y1:M.t + PH, x2:M.l + PW + 6, y2:M.t + PH, class:"axis-line"}, gAx);
+  el("polygon", {points:(M.l+PW+6)+","+(M.t+PH)+" "+(M.l+PW-4)+","+(M.t+PH-5)+" "+(M.l+PW-4)+","+(M.t+PH+5),
+    fill:"#3a3f45"}, gAx);
+  el("line", {x1:M.l, y1:M.t + PH, x2:M.l, y2:M.t - 6, class:"axis-line"}, gAx);
+  el("polygon", {points:M.l+","+(M.t-6)+" "+(M.l-5)+","+(M.t+4)+" "+(M.l+5)+","+(M.t+4),
+    fill:"#3a3f45"}, gAx);
+  txt(gAx, M.l + PW / 2, VH - 18, "时间 t（0 → 1，六个采样时刻）",
+    {class:"axis-title", "text-anchor":"middle"});
+  txt(gAx, 24, M.t + PH / 2, "灯杆横位（轨道坐标）",
+    {class:"axis-title", "text-anchor":"middle",
+     transform:"rotate(-90 24 " + (M.t + PH / 2) + ")"});
+
+  /* ---- 基准记号：中点 40、终点 80、半时 0.5 ---- */
+  var gMark = el("g", {id:"g-marks"}, svg);
+  var y40 = Y(40), y80 = Y(RAIL), xHalf = X(0.5);
+
+  el("line", {x1:M.l, y1:y40, x2:M.l + PW, y2:y40, class:"mid-line"}, gMark);
+  txt(gMark, M.l + 10, y40 - 8, "轨道中点 40", {class:"mid-label"});
+
+  el("line", {x1:xHalf, y1:M.t, x2:xHalf, y2:M.t + PH, class:"half-line"}, gMark);
+  txt(gMark, xHalf, M.t - 10, "半时 t = 0.5", {class:"half-label", "text-anchor":"middle"});
+
+  el("line", {x1:M.l, y1:y80, x2:M.l + PW, y2:y80, class:"mark-rail"}, gMark);
+  el("circle", {cx:M.l + PW, cy:y80, r:3.4, fill:"#c92a2a"}, gMark);
+  /* 终点外侧小旗 */
+  el("polygon", {
+    points:(M.l+PW)+","+y80+" "+(M.l+PW)+","+(y80-22)+" "+(M.l+PW+24)+","+(y80-16)+" "+(M.l+PW)+","+(y80-10),
+    fill:"#c92a2a"}, gMark);
+  txt(gMark, M.l + PW - 10, y80 - 10, "终点记号 80",
+    {class:"mark-rail-label", "text-anchor":"end"});
+  txt(gMark, M.l + PW - 12, M.t + 20, "记号外侧 · 横位 > 80",
+    {class:"outside-label", "text-anchor":"end"});
+  /* 起点注记（与 t=0 刻度同行） */
+  txt(gMark, M.l + 20, M.t + PH + 24, "四笔同发 · 横位 0",
+    {fill:"#7a1f2b", "font-size":"12.5", "font-weight":"800"});
+  /* 终点右侧注记 */
+  el("line", {x1:M.l + PW + 4, y1:y80, x2:M.l + PW + 40, y2:y80,
+    stroke:"#c92a2a", "stroke-width":1.6}, gMark);
+  txt(gMark, M.l + PW + 46, y80 - 4, "四笔同归",
+    {fill:"#23272f", "font-size":"13.5", "font-weight":"800"});
+  txt(gMark, M.l + PW + 46, y80 + 15, "t = 1 → 80.0000",
+    {fill:"#454b56", class:"mono-svg", "font-size":"12.5", "font-weight":"700"});
+
+  /* ---- 四条轨迹层 ---- */
+  var gLayers = el("g", {id:"g-layers"}, svg);
+  var N = 720;
+
+  function pathD(fn, t0, t1, steps){
+    var d = "";
+    for(var i = 0; i <= steps; i++){
+      var t = t0 + (t1 - t0) * i / steps;
+      var px = X(t), py = Y(fn(t) * SCALE);
+      d += (i === 0 ? "M" : "L") + px.toFixed(2) + " " + py.toFixed(2);
+    }
+    return d;
+  }
+
+  function addCallout(layer, x, y, lines, color, opts){
+    opts = opts || {};
+    var g = el("g", {class:"callout"}, layer);
+    var t = el("text", {x:x, y:y, class:"callout-text", fill:color,
+      "font-size":opts.size || 14, "font-weight":"800",
+      "text-anchor":opts.anchor || "start"}, g);
+    lines.forEach(function(line, k){
+      var ts = el("tspan", {x:x, dy:k === 0 ? "0" : (opts.subDy || "1.35em")}, t);
+      if(k > 0){ ts.setAttribute("class", "callout-sub"); }
+      ts.textContent = line;
+    });
+    return g;
+  }
+  function leader(layer, x1, y1, x2, y2, color){
+    el("line", {x1:x1, y1:y1, x2:x2, y2:y2, class:"leader", stroke:color}, layer);
+  }
+
+  STROKES.forEach(function(s){
+    var layer = el("g", {class:"layer", "data-stroke":s.id}, gLayers);
+
+    /* 整条轨迹（密采样，即缓动函数真身） */
+    el("path", {d:pathD(s.fn, 0, 1, N), class:"curve", stroke:s.color,
+      "data-stroke":s.id}, layer);
+
+    /* 弹跳 0.4→0.5 回退段：白色托底 + 加粗高亮 */
+    if(s.id === "bounce"){
+      var dRet = pathD(s.fn, 0.4, 0.5, 80);
+      el("path", {d:dRet, fill:"none", stroke:"#fffdf7", "stroke-width":8.5,
+        "stroke-linecap":"round", opacity:"0.95"}, layer);
+      el("path", {d:dRet, fill:"none", stroke:s.color, "stroke-width":5,
+        "stroke-linecap":"round"}, layer);
+      leader(layer, 468, 288, 456, 301, s.color);
+      addCallout(layer, 470, 280,
+        ["弹跳回退 11.5500", "0.4 72.8000 → 0.5 61.2500"], s.color, {size:14});
+    }
+
+    /* 采样点 + 悬停热区 */
+    TIMES.forEach(function(t, k){
+      var v = s.fn(t) * SCALE;
+      var cx = X(t), cy = Y(v);
+      var dot = el("circle", {cx:cx.toFixed(2), cy:cy.toFixed(2), r:4.6,
+        fill:s.color, class:"dot"}, layer);
+      var hit = el("circle", {cx:cx.toFixed(2), cy:cy.toFixed(2), r:13, class:"hit"}, layer);
+      var title = document.createElementNS(SVGNS, "title");
+      title.textContent = s.name + " · t=" + TLABEL[k] + " · 横位 " + fmt4(v) +
+        (v > RAIL ? "（终点记号外 " + fmt4(v - RAIL) + "）" : "");
+      hit.appendChild(title);
+      bindTip(hit, s, TLABEL[k], v);
+      hit._dot = dot;
+    });
+
+    /* 关键格标注 */
+    if(s.id === "spring"){
+      /* 弹簧 t=0.2 = 89.9707，位于 80 记号外侧 */
+      var sx = X(0.2), sy = Y(89.9707);
+      leader(layer, 238, 92, sx - 4, sy - 6, s.color);
+      addCallout(layer, 92, 70,
+        ["弹簧 t=0.2 · 89.9707", "停在终点记号 80 外侧 9.9707"], s.color, {size:14});
+      /* 回拉? no —— 弹簧自身 0.2 点再加一枚小数值签 */
+      var tag = el("text", {x:sx + 10, y:sy - 10, class:"tag-text callout-text",
+        fill:s.color}, layer);
+      tag.textContent = "89.9707";
+    }
+    if(s.id === "smooth"){
+      leader(layer, 510, 440, X(0.5) + 3, Y(40) - 4, s.color);
+      addCallout(layer, 512, 448,
+        ["平滑 · 半时中点 40.0000", "四笔中唯一在 t=0.5 落在中点"], s.color, {size:14});
+    }
+    if(s.id === "back"){
+      /* 回拉 t=0.5 = 87.0158：点上方短签，避免压住曲线峰值 */
+      var bx = X(0.5), by = Y(87.0158);
+      var bt = el("text", {x:bx, y:by - 12, "text-anchor":"middle",
+        class:"tag-text callout-text", fill:s.color}, layer);
+      bt.textContent = "回拉 87.0158";
+    }
+  });
+
+  /* ---- 悬停读数 ---- */
+  function bindTip(hit, stroke, tlabel, v){
+    hit.addEventListener("pointerenter", function(){
+      var outside = v > RAIL;
+      tip.innerHTML = "";
+      var nm = document.createElement("div");
+      nm.className = "tip-name";
+      var dot = document.createElement("i");
+      dot.style.background = stroke.color;
+      nm.appendChild(dot);
+      nm.appendChild(document.createTextNode(stroke.name + " · t = " + tlabel));
+      var val = document.createElement("div");
+      val.className = "tip-val";
+      val.textContent = "横位 " + fmt4(v);
+      tip.appendChild(nm); tip.appendChild(val);
+      if(outside){
+        var nt = document.createElement("div");
+        nt.className = "tip-note";
+        nt.textContent = "终点记号 80 外侧 " + fmt4(v - RAIL);
+        tip.appendChild(nt);
+      } else if(Math.abs(v - RAIL) < 1e-9){
+        var nt2 = document.createElement("div");
+        nt2.className = "tip-note";
+        nt2.textContent = "恰在终点记号 80";
+        tip.appendChild(nt2);
+      }
+      tip.hidden = false;
+      var d = hit._dot; if(d){ d.setAttribute("r", "6.6"); }
+    });
+    hit.addEventListener("pointermove", function(e){
+      var rect = wrap.getBoundingClientRect();
+      var lx = e.clientX - rect.left + 16;
+      var ty = e.clientY - rect.top + 14;
+      var maxL = rect.width - 190;
+      if(lx > maxL){ lx = Math.max(8, maxL); }
+      tip.style.left = lx + "px";
+      tip.style.top = ty + "px";
+    });
+    hit.addEventListener("pointerleave", function(){
+      tip.hidden = true;
+      var d = hit._dot; if(d){ d.setAttribute("r", "4.6"); }
+    });
+  }
+
+  /* ---- 图例显隐联动单子行 ---- */
+  var buttons = document.querySelectorAll(".legend-btn");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-stroke");
+      var pressed = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", pressed ? "false" : "true");
+      var layer = svg.querySelector('.layer[data-stroke="' + id + '"]');
+      if(layer){ layer.style.display = pressed ? "none" : ""; }
+      var row = document.querySelector('tr[data-stroke="' + id + '"]');
+      if(row){ row.classList.toggle("row-off", pressed); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
